@@ -76,7 +76,7 @@
         '<h3>' + esc(T('au.c.firmh')) + '</h3><p class="soft">' + esc(T('au.c.firmnote')) + '</p><div class="fgrid">' + FIRMF.map(function (k) { return fld(T('au.fm.' + k), 'firm.' + k, firm()[k], 0, k === 'date' ? ' type="date"' : ''); }).join('') + '</div>';
     } else if (tab === 'fa') {
       var R = A.register(x.assets, x.openings, +x.fy, x.taxPc);
-      h = '<p class="note">' + esc(T('au.h.fa', { y: fyl(+x.fy) })) + '</p><div class="row"><button type="button" class="btn sm" data-au="adda">' + esc(T('au.adda')) + '</button><button type="button" class="btn sm primary" data-au="print">' + esc(T('au.print')) + '</button><button type="button" class="btn sm" data-au="xl">' + esc(T('au.excel')) + '</button></div>' +
+      h = '<p class="note">' + esc(T('au.h.fa', { y: fyl(+x.fy) })) + '</p>' + fileBox('far', x.assets.length) + '<div class="row"><button type="button" class="btn sm" data-au="adda">' + esc(T('au.adda')) + '</button><button type="button" class="btn sm primary" data-au="print">' + esc(T('au.print')) + '</button><button type="button" class="btn sm" data-au="xl">' + esc(T('au.excel')) + '</button></div>' +
         '<div class="cm-scroll"><table class="cm-grid au-fa"><thead><tr>' + ['name', 'cls', 'life', 'cost', 'date', 'method', 'res', 'openWdv', 'taxBlock', 'saleDate', 'saleAmt', ''].map(function (k) { return '<th scope="col">' + (k ? esc(T('au.a.' + k)) : '') + '</th>'; }).join('') + '</tr></thead><tbody>' +
         x.assets.map(function (a, i) { var p = 'assets.' + i + '.';
           return '<tr><td>' + inp(p + 'name', a.name, ' aria-label="' + esc(T('au.a.name')) + '"') + '</td><td><select data-p="' + p + 'cls" aria-label="' + esc(T('au.a.cls')) + '">' + A.CLASSES.map(function (c) { return '<option value="' + c[0] + '"' + (c[0] === a.cls ? ' selected' : '') + '>' + esc(c[1] + (c[2] ? ' (' + c[2] + ')' : '')) + '</option>'; }).join('') + '</select></td>' +
@@ -90,10 +90,10 @@
         '<div id="au-print">' + faSheets(x, R) + '</div>';
     } else if (tab === 'cf') {
       var c = A.cashflow(x.cf);
-      h = '<p class="note">' + esc(T('au.h.cf')) + '</p>' + CF.map(function (g) { return '<h3>' + esc(T('au.cfg.' + g[0])) + '</h3><div class="fgrid">' + g[1].map(function (k) { return fld(T('au.cf.' + k), 'cf.' + k, x.cf[k]); }).join('') + '</div>'; }).join('') +
+      h = '<p class="note">' + esc(T('au.h.cf')) + '</p>' + fileBox('tbf') + CF.map(function (g) { return '<h3>' + esc(T('au.cfg.' + g[0])) + '</h3><div class="fgrid">' + g[1].map(function (k) { return fld(T('au.cf.' + k), 'cf.' + k, x.cf[k]); }).join('') + '</div>'; }).join('') +
         '<div class="row"><button type="button" class="btn primary" data-au="print">' + esc(T('au.print')) + '</button></div><div id="au-print">' + cfSheet(x, c) + '</div>';
     } else if (tab === 'ratio') {
-      h = '<p class="note">' + esc(T('au.h.ratio')) + '</p><div class="cm-scroll"><table class="cm-grid"><thead><tr><th scope="col"></th><th scope="col">' + esc(T('au.r.cy')) + '</th><th scope="col">' + esc(T('au.r.py')) + '</th></tr></thead><tbody>' +
+      h = '<p class="note">' + esc(T('au.h.ratio')) + '</p>' + fileBox('tbf') + '<div class="cm-scroll"><table class="cm-grid"><thead><tr><th scope="col"></th><th scope="col">' + esc(T('au.r.cy')) + '</th><th scope="col">' + esc(T('au.r.py')) + '</th></tr></thead><tbody>' +
         A.RK.map(function (k) { return '<tr><th scope="row">' + esc(T('au.rk.' + k)) + '</th><td>' + inp('rcy.' + k, x.rcy[k], ' inputmode="decimal" aria-label="' + esc(T('au.rk.' + k) + ', ' + T('au.r.cy')) + '"') + '</td><td>' + inp('rpy.' + k, x.rpy[k], ' inputmode="decimal" aria-label="' + esc(T('au.rk.' + k) + ', ' + T('au.r.py')) + '"') + '</td></tr>'; }).join('') +
         '</tbody></table></div><div class="row"><button type="button" class="btn primary" data-au="print">' + esc(T('au.print')) + '</button></div><div id="au-print">' + ratioSheet(x) + '</div>';
     } else if (tab === 'caro') {
@@ -115,6 +115,32 @@
         '<div class="row"><button type="button" class="btn primary" data-au="print">' + esc(T('au.print')) + '</button><button type="button" class="btn" data-au="copy">' + esc(T('au.copy')) + '</button></div><div id="au-print">' + certSheet(x) + '</div>';
     }
     $('#au-body').innerHTML = h;
+    mountFiles(x);
+  }
+  /* ---------- bring your own file (byof2-audit-cma, 28 Nov 2026): fixed asset list, trial balance(s) -> register, cash flow, ratios ---------- */
+  var openBox = {};
+  function fileBox(k, n) {
+    if (!window.NSTbUi) return '';
+    var open = openBox[k] != null ? openBox[k] : k === 'far' ? !n : true;
+    return '<details class="tbf" data-tbbox="' + k + '"' + (open ? ' open' : '') + '><summary>' + esc(NS.t(k === 'far' ? 'tbf.au.farh' : 'tbf.au.tbh')) + '</summary><div id="au-' + k + '"></div></details>';
+  }
+  function mountFiles(x) {
+    var U = window.NSTbUi, el;
+    if (!U) return;
+    if ((el = $('#au-far'))) U.assetPanel(el, { key: 'au-far', fy: +x.fy, A: A, count: x.assets.length, onFill: function (list, how) {
+      list.forEach(function (a) { if (!a.taxRate && a.taxBlock) a.taxRate = String(A.BRATE[a.taxBlock]); });
+      x.assets = how === 'add' ? x.assets.concat(list) : list; openBox.far = false; save(); body(); NS.toast(NS.t('tbf.au.farok', { n: list.length })); } });
+    if ((el = $('#au-tbf'))) U.tbPanel(el, { key: 'au-tb', fy: +x.fy, what: NS.t('tbf.au.fill'), fillNote: NS.t('tbf.au.fillnote'),
+      targets: [{ id: 'cy', label: NS.t('tbf.au.cy', { y: fyl(+x.fy) }), fy: +x.fy }, { id: 'py', label: NS.t('tbf.au.py', { y: fyl(+x.fy - 1) }), fy: +x.fy - 1 }],
+      onFill: function (list) {
+        var cy = list.filter(function (l) { return l.target === 'cy'; })[0], py = list.filter(function (l) { return l.target === 'py'; })[0];
+        var TBR = window.NSTb, prinC = x.rcy.prin, prinP = x.rpy.prin;
+        if (cy) { x.rcy = TBR.toRatios(cy.X); if (prinC) x.rcy.prin = prinC; }
+        if (py) { x.rpy = TBR.toRatios(py.X); if (prinP) x.rpy.prin = prinP; }
+        if (cy) { var cf = TBR.toCashflow(cy.X, py ? py.X : null); if (!py) ['inv0', 'rec0', 'oca0', 'pay0', 'ocl0', 'cash0'].forEach(function (k) { if (x.cf[k]) cf[k] = x.cf[k]; }); x.cf = cf; }
+        else if (py) { var P = TBR.toCashflow(py.X, null); x.cf.inv0 = P.inv1; x.cf.rec0 = P.rec1; x.cf.oca0 = P.oca1; x.cf.pay0 = P.pay1; x.cf.ocl0 = P.ocl1; x.cf.cash0 = P.cash1; }
+        openBox.tbf = false; save(); body(); NS.toast(NS.t(cy && py ? 'tbf.au.tbok2' : 'tbf.au.tbok1'));
+      } });
   }
 
   /* ---------- printed sheets (English) ---------- */
@@ -222,6 +248,7 @@
     if (e.target.tagName === 'SELECT') { setPath(f(), p, p === 'caro.holdSub' ? e.target.value === '1' : e.target.value); save(); if (p === 'name' || p === 'fy') shell(); else if (tab !== 'fa' || p.slice(-3) !== 'cls') body(); else redraw(); }
     if (p === 'name' || p === 'fy') shell();
   });
+  root.addEventListener('toggle', function (e) { var d = e.target; if (d && d.getAttribute && d.getAttribute('data-tbbox')) openBox[d.getAttribute('data-tbbox')] = d.open; }, true);
   root.addEventListener('click', function (e) {
     var tb = e.target.closest('[data-tab]'); if (tb) { tab = tb.getAttribute('data-tab'); shell(); return; }
     var b = e.target.closest('[data-au]'); if (!b) return;
