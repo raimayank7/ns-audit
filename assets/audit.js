@@ -63,7 +63,7 @@
     var opts = Object.keys(store).sort(function (a, b) { return store[b].at - store[a].at; }).map(function (k) { var x = store[k]; return '<option value="' + k + '"' + (k === cur ? ' selected' : '') + '>' + esc((x.name || T('au.noname')) + ' ' + fyl(+x.fy)) + '</option>'; }).join('');
     root.innerHTML = '<div class="cm-bar"><label class="cm-pick"><span>' + esc(T('au.file')) + '</span> <select id="au-file">' + opts + '</select></label>' +
       '<button type="button" class="btn sm" data-au="new">' + esc(T('au.new')) + '</button><button type="button" class="btn sm" data-au="next">' + esc(T('au.nextyr')) + '</button><button type="button" class="btn sm" data-au="del">' + esc(T('au.del')) + '</button>' +
-      '<button type="button" class="btn sm" data-au="bk">' + esc(T('au.backup')) + '</button><label class="btn sm cm-file">' + esc(T('au.restore')) + '<input type="file" accept=".json,application/json" id="au-open" hidden></label></div>' +
+      '<button type="button" class="btn sm" data-au="bk">' + esc(T('au.backup')) + '</button><label class="btn sm cm-file">' + esc(T('au.restore')) + '<input type="file" accept=".nsbiz,.json,application/json" id="au-open" hidden></label></div>' +
       '<div class="cm-tabs" role="tablist">' + TABS.map(function (k, i) { return '<button type="button" role="tab" class="btn sm' + (k === tab ? ' primary' : '') + '" aria-selected="' + (k === tab) + '" data-tab="' + k + '">' + (i + 1) + '. ' + esc(T('au.t.' + k)) + '</button>'; }).join('') + '</div><div id="au-body"></div>';
     body();
   }
@@ -259,7 +259,7 @@
       y.openings = {}; R.blocks.forEach(function (bl) { y.openings[String(bl.rate)] = String(A.r2(bl.close)); }); y.rpy = JSON.parse(JSON.stringify(x.rcy)); y.rcy = {}; y.cf = { cash0: x.cf.cash1 || '' }; y.caro = { type: x.caro.type, items: {} };
       store[y.id] = y; cur = y.id; save(); shell(); NS.toast(T('au.nextdone', { y: fyl(y.fy) })); }
     else if (a === 'del') { if (!confirm(T('au.delask'))) return; delete store[cur]; cur = Object.keys(store)[0]; if (!cur) { var w = fresh(); store[w.id] = w; cur = w.id; } save(); shell(); }
-    else if (a === 'bk') dl(new Blob([JSON.stringify({ kind: 'ns-audit', v: 1, at: new Date().toISOString(), files: Object.keys(store).map(function (k) { return store[k]; }) }, null, 1)], { type: 'application/json' }), 'audit-files-' + new Date().toISOString().slice(0, 10) + '.json');
+    else if (a === 'bk') dl(new Blob([JSON.stringify({ kind: 'ns-audit', v: 1, at: new Date().toISOString(), files: Object.keys(store).map(function (k) { return store[k]; }) }, null, 1)], { type: 'application/json' }), 'audit-files-' + new Date().toISOString().slice(0, 10) + '.nsbiz');
     else if (a === 'adda') { x.assets.push({ name: '', cls: 'pm', life: '', cost: '', date: '', method: 'slm', res: '', openWdv: '', taxBlock: 'pm', taxRate: '15', saleDate: '', saleAmt: '' }); save(); body(); }
     else if (a === 'dela') { x.assets.splice(+b.getAttribute('data-i'), 1); save(); body(); }
     else if (a === 'print') { var pr = $('#au-print'); if (pr) pr.hidden = false; window.print(); if (tab === 'caro' && pr) pr.hidden = true; }
