@@ -22,7 +22,7 @@
     root = document.createElement('section'); root.className = 'wrap'; root.id = 'm43'; root.setAttribute('aria-label', 'MSME 45-day payment check');
     au.parentNode.insertBefore(root, au.nextSibling);
   }
-  var S = { src: [], D: null, R: null, fy: '', asOn: today(), gst: 'excl', rate: '', tab: 'dis', pg: 0, f: '', busy: '', sample: false };
+  var S = { src: [], D: null, R: null, fy: '', asOn: today(), gst: 'excl', rate: (window.NSRbi && NSRbi.bankOn(today()) != null ? String(NSRbi.bankOn(today())) : ''), tab: 'dis', pg: 0, f: '', busy: '', sample: false };
   var EDIT = store(SKEY, {});
 
   /* ---------- reading the files ---------- */
